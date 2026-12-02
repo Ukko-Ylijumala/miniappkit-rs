@@ -2,7 +2,7 @@
 name = "miniappkit"
 version = "0.1.1"
 authors = ["Mikko Tanner <mikko.tanner@gmail.com>"]
-description = "What every binary does around its real work: termination signals for threads and for tokio, the tracing subscriber"
+description = "What every binary does around its real work: termination signals for threads and for tokio, the tracing subscriber, progress on stderr"
 readme = "README.md"
 repository = "https://github.com/Ukko-Ylijumala/miniappkit-rs"
 license = "MIT OR Apache-2.0"
@@ -25,8 +25,11 @@ tokio = ["dep:tokio", "dep:libc"]
 tracing = ["dep:tracing", "dep:tracing-subscriber"]
 # `logging::Timestamps::{Local, Utc}`: timestamps in a chrono format
 tracing-chrono = ["tracing", "tracing-subscriber/chrono"]
+# `progress`: the switch, ticker and numbers of an indicatif display
+progress = ["dep:indicatif"]
 
 [dependencies]
+indicatif = { version = "0.18", optional = true }
 libc = { version = "0.2", optional = true }
 signal-hook = { version = "0.3", optional = true }
 tokio = { version = "1.35", default-features = false, features = ["signal"], optional = true }

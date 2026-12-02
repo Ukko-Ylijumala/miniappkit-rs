@@ -24,6 +24,16 @@ tool and a full-screen program each build only what they use.
   stamps lines itself. `Logging::layer` hands the same thing over as a
   layer, for a program that also logs to a file. With the feature
   `tracing-chrono`, timestamps in a local or UTC `strftime` format.
+- **Progress** (feature `progress`): what an indicatif display needs
+  around its bars, which stay the program's own. `Show` is the
+  `--progress` / `--no-progress` switch: bars on a terminal, and for an
+  explicit `--progress` anywhere else a plain heartbeat line every 30
+  seconds, so a run under systemd can be watched in its log. `Ticker`
+  is the thread that refreshes live counters and prints that
+  heartbeat. `average_rate`, `remaining` and `clock` are the rate and
+  ETA numbers, silent for the first second. `SuspendWriter` gets log
+  lines past a `MultiProgress` without shredding it, and is a tracing
+  `MakeWriter` when the feature `tracing` is on too.
 
 ```rust
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -59,7 +69,7 @@ Logging::new("info").target(false).init()?;
 ```toml
 [dependencies.miniappkit]
 git = "https://github.com/Ukko-Ylijumala/miniappkit-rs"
-version = "0.1.1"
+version = "0.1.2"
 features = ["signals", "tracing"]
 ```
 
@@ -69,11 +79,15 @@ features = ["signals", "tracing"]
 | `tokio` | `signals::SignalStream`, `shutdown_signal` | tokio (`signal`), libc |
 | `tracing` | `logging::Logging`, `Output`, `Timestamps` | tracing, tracing-subscriber |
 | `tracing-chrono` | `Timestamps::Local`, `Timestamps::Utc` | chrono, through tracing-subscriber |
+| `progress` | `progress::Show`, `Ticker`, `SuspendWriter`, the rate and ETA functions | indicatif |
 
 `signals::Signal` comes with either of the first two.
 
 ## Version History
 
+- 0.1.2: `progress`: the switch, ticker and heartbeat that wp-scanner
+  and zoner-malware-scan share, their rate and ETA numbers, and
+  btc-markets' log writer that suspends the bars
 - 0.1.1: `logging`: the tracing subscriber that squawk, wp-scanner and
   btc-markets each set up by hand
 - 0.1.0: `signals`: the listener thread out of minitui, with the

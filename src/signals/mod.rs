@@ -2,8 +2,8 @@
 
 /*!
 The termination signals of a process: which there are ([Signal]), and
-two ways to be told of one. [SignalHandler] (feature `signals`) is a
-listener thread that calls back; [SignalStream] (feature `tokio`) is a
+two ways to be told of one. `SignalHandler` (feature `signals`) is a
+listener thread that calls back; `SignalStream` (feature `tokio`) is a
 future to await or select on. A process uses one of them, not both, for
 any one signal.
 */
