@@ -2,7 +2,7 @@
 name = "miniappkit"
 version = "0.1.2"
 authors = ["Mikko Tanner <mikko.tanner@gmail.com>"]
-description = "What every binary does around its real work: termination signals for threads and for tokio, the tracing subscriber, progress on stderr"
+description = "What every binary does around its real work: termination signals for threads and for tokio, the tracing subscriber, progress on stderr, configuration files"
 readme = "README.md"
 repository = "https://github.com/Ukko-Ylijumala/miniappkit-rs"
 license = "MIT OR Apache-2.0"
@@ -27,16 +27,27 @@ tracing = ["dep:tracing", "dep:tracing-subscriber"]
 tracing-chrono = ["tracing", "tracing-subscriber/chrono"]
 # `progress`: the switch, ticker and numbers of an indicatif display
 progress = ["dep:indicatif"]
+# `config`: finding and reading a configuration file, in any format
+config = ["dep:serde"]
+# `config::Toml`, and layered files merged
+config-toml = ["config", "dep:toml"]
+# `config::Yaml`
+config-yaml = ["config", "dep:serde_yaml"]
 
 [dependencies]
 indicatif = { version = "0.18", optional = true }
 libc = { version = "0.2", optional = true }
+serde = { version = "1", optional = true }
+serde_yaml = { version = "0.9", optional = true }
 signal-hook = { version = "0.3", optional = true }
 tokio = { version = "1.35", default-features = false, features = ["signal"], optional = true }
+toml = { version = "1.1", optional = true }
 tracing = { version = "0.1", optional = true }
 tracing-subscriber = { version = "0.3", features = ["env-filter"], optional = true }
 
 [dev-dependencies]
+serde = { version = "1", features = ["derive"] }
+tempfile = "3"
 tokio = { version = "1.35", default-features = false, features = ["rt", "macros", "time"] }
 
 [[test]]

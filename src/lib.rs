@@ -18,12 +18,19 @@ Each piece is a feature, and none is on by default.
   plain heartbeat off a terminal, `progress::Ticker` the thread that
   refreshes live numbers, `progress::SuspendWriter` the way log lines
   get past the bars.
+- `config` (features `config`, `config-toml`, `config-yaml`): finding
+  and reading a configuration file. A missing file may mean the
+  defaults, where nobody named it; a file that is there and does not
+  parse never does. `config::Format` carries the rule for any format,
+  `config::Toml` and `config::Yaml` are two.
 
 A daemon, a command-line tool and a full-screen program share these, so
 they agree on what a `kill`, a `systemctl stop` and a dropped SSH
 session do to them.
 */
 
+#[cfg(feature = "config")]
+pub mod config;
 #[cfg(feature = "tracing")]
 pub mod logging;
 #[cfg(feature = "progress")]

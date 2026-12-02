@@ -34,6 +34,15 @@ tool and a full-screen program each build only what they use.
   ETA numbers, silent for the first second. `SuspendWriter` gets log
   lines past a `MultiProgress` without shredding it, and is a tracing
   `MakeWriter` when the feature `tracing` is on too.
+- **Configuration files** (feature `config`): how one is found and
+  read, whatever is in it. A missing file may mean the defaults, but
+  only where nobody named it; a file that is there and cannot be read
+  or parsed is always an error, so a typo never passes for a
+  configuration. `Format` carries that for any format: `read`,
+  `read_optional`, `read_or_default`, and `load` with an `Origin`.
+  `locate` picks the file named or the first of the usual places.
+  `Toml` (feature `config-toml`) also merges layered files; `Yaml`
+  (feature `config-yaml`) is the other format built in.
 
 ```rust
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -64,12 +73,18 @@ use miniappkit::logging::Logging;
 Logging::new("info").target(false).init()?;
 ```
 
+```rust
+use miniappkit::config::{Format, Toml};
+
+let settings: Settings = Toml::read_or_default(&path)?;
+```
+
 ## Installation
 
 ```toml
 [dependencies.miniappkit]
 git = "https://github.com/Ukko-Ylijumala/miniappkit-rs"
-version = "0.1.2"
+version = "0.1.3"
 features = ["signals", "tracing"]
 ```
 
@@ -80,11 +95,17 @@ features = ["signals", "tracing"]
 | `tracing` | `logging::Logging`, `Output`, `Timestamps` | tracing, tracing-subscriber |
 | `tracing-chrono` | `Timestamps::Local`, `Timestamps::Utc` | chrono, through tracing-subscriber |
 | `progress` | `progress::Show`, `Ticker`, `SuspendWriter`, the rate and ETA functions | indicatif |
+| `config` | `config::Format`, `locate`, `read_layers`, `ConfigError` | serde |
+| `config-toml` | `config::Toml`, `Toml::merged` | toml |
+| `config-yaml` | `config::Yaml` | serde_yaml |
 
 `signals::Signal` comes with either of the first two.
 
 ## Version History
 
+- 0.1.3: `config`: the missing-or-broken rule that squawk, wiremeup,
+  knownfiles, btc-markets and zoner-malware-scan each wrote, for any
+  format, with TOML (and its layered merge) and YAML built in
 - 0.1.2: `progress`: the switch, ticker and heartbeat that wp-scanner
   and zoner-malware-scan share, their rate and ETA numbers, and
   btc-markets' log writer that suspends the bars
