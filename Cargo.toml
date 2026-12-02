@@ -1,0 +1,38 @@
+[package]
+name = "miniappkit"
+version = "0.1.0"
+authors = ["Mikko Tanner <mikko.tanner@gmail.com>"]
+description = "What every binary does around its real work: termination signals, for threads and for tokio"
+readme = "README.md"
+repository = "https://github.com/Ukko-Ylijumala/miniappkit-rs"
+license = "MIT OR Apache-2.0"
+categories = ["command-line-interface", "os::unix-apis"]
+keywords = ["signals", "shutdown", "daemon"]
+publish = false
+edition = "2024"
+# the 2024 edition's floor
+rust-version = "1.85"
+
+# Every piece is a feature and none is on by default: a daemon, a CLI and a
+# TUI each take what they use and build nothing else.
+[features]
+default = []
+# `signals::SignalHandler`: a listener thread, no async runtime
+signals = ["dep:signal-hook", "dep:libc"]
+# `signals::SignalStream`: the same signals as a future, inside a tokio runtime
+tokio = ["dep:tokio", "dep:libc"]
+
+[dependencies]
+libc = { version = "0.2", optional = true }
+signal-hook = { version = "0.3", optional = true }
+tokio = { version = "1.35", default-features = false, features = ["signal"], optional = true }
+
+[dev-dependencies]
+tokio = { version = "1.35", default-features = false, features = ["rt", "macros", "time"] }
+
+[[test]]
+name = "signals"
+required-features = ["signals"]
+
+[package.metadata.docs.rs]
+all-features = true
