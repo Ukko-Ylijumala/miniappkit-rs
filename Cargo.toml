@@ -1,6 +1,6 @@
 [package]
 name = "miniappkit"
-version = "0.1.1"
+version = "0.1.2"
 authors = ["Mikko Tanner <mikko.tanner@gmail.com>"]
 description = "What every binary does around its real work: termination signals for threads and for tokio, the tracing subscriber, progress on stderr"
 readme = "README.md"
