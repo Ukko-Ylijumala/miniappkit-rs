@@ -84,7 +84,7 @@ let settings: Settings = Toml::read_or_default(&path)?;
 ```toml
 [dependencies.miniappkit]
 git = "https://github.com/Ukko-Ylijumala/miniappkit-rs"
-version = "0.1.3"
+version = "0.1.4"
 features = ["signals", "tracing"]
 ```
 
@@ -103,6 +103,8 @@ features = ["signals", "tracing"]
 
 ## Version History
 
+- 0.1.4: `ConfigError` and `LogError` say their cause once: in the
+  message, not also as `source()`, which an error chain printed twice
 - 0.1.3: `config`: the missing-or-broken rule that squawk, wiremeup,
   knownfiles, btc-markets and zoner-malware-scan each wrote, for any
   format, with TOML (and its layered merge) and YAML built in

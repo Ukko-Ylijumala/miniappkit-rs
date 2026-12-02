@@ -262,15 +262,12 @@ impl fmt::Display for ConfigError {
     }
 }
 
-impl Error for ConfigError {
-    fn source(&self) -> Option<&(dyn Error + 'static)> {
-        match self {
-            Self::Read { source, .. } => Some(source),
-            Self::Parse { source, .. } | Self::Merged { source } => Some(source.as_ref()),
-            Self::Missing { .. } => None,
-        }
-    }
-}
+/*
+No `source()`: the message already ends in its cause, and a chain
+printed by anyhow's `{:#}` would say it twice. The cause is the
+variant's public `source` field.
+*/
+impl Error for ConfigError {}
 
 /* ===== tests ============================================================== */
 
@@ -333,7 +330,7 @@ mod tests {
             let broken = broken.unwrap_err();
             assert!(matches!(broken, ConfigError::Parse { .. }) && !broken.is_not_found(), "{broken}");
             assert!(broken.to_string().starts_with(&format!("parsing {}: ", path.display())), "{broken}");
-            assert!(broken.source().is_some());
+            assert!(broken.source().is_none(), "the cause is said once, in the message");
         }
         // there, and not readable as text: an error, not a missing file
         let unreadable = Line::read_or_default::<Sample>(dir.path()).unwrap_err();

@@ -292,14 +292,8 @@ impl fmt::Display for LogError {
     }
 }
 
-impl Error for LogError {
-    fn source(&self) -> Option<&(dyn Error + 'static)> {
-        match self {
-            Self::Directives { source, .. } => Some(source),
-            Self::Installed(e) => Some(e),
-        }
-    }
-}
+// no `source()`: the message already ends in its cause (see `ConfigError`)
+impl Error for LogError {}
 
 /* ===== tests ============================================================== */
 
