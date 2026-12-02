@@ -9,11 +9,17 @@ Each piece is a feature, and none is on by default.
   program without an async runtime; [`signals::SignalStream`] is the
   same signals as a future inside a tokio runtime. Both speak in
   [`signals::Signal`].
+- [logging] (features `tracing`, `tracing-chrono`): the tracing
+  subscriber of a binary. [`logging::Logging`] writes to stderr,
+  filters by `RUST_LOG` with a default to fall back on, colours only a
+  terminal and leaves the timestamps to systemd's journal.
 
 A daemon, a command-line tool and a full-screen program share these, so
 they agree on what a `kill`, a `systemctl stop` and a dropped SSH
 session do to them.
 */
 
+#[cfg(feature = "tracing")]
+pub mod logging;
 #[cfg(any(feature = "signals", feature = "tokio"))]
 pub mod signals;

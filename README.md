@@ -16,6 +16,14 @@ tool and a full-screen program each build only what they use.
   signals as one future, told apart by `Signal`. It is made once and
   kept, because a listener sees only what arrives after it was made.
   `shutdown_signal()` is the short form for SIGINT or SIGTERM.
+- **Log output** (feature `tracing`): `Logging` installs the tracing
+  subscriber of a binary. Lines go to stderr (or stdout); the filter is
+  a `--log` flag's directives if given, else `RUST_LOG`, else the
+  program's default; colour only on a terminal and never with
+  `NO_COLOR`; no timestamps when the stream is systemd's journal, which
+  stamps lines itself. `Logging::layer` hands the same thing over as a
+  layer, for a program that also logs to a file. With the feature
+  `tracing-chrono`, timestamps in a local or UTC `strftime` format.
 
 ```rust
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -40,28 +48,34 @@ loop {
 }
 ```
 
+```rust
+use miniappkit::logging::Logging;
+
+Logging::new("info").target(false).init()?;
+```
+
 ## Installation
 
 ```toml
 [dependencies.miniappkit]
 git = "https://github.com/Ukko-Ylijumala/miniappkit-rs"
-version = "0.1.0"
-features = ["signals"]
+version = "0.1.1"
+features = ["signals", "tracing"]
 ```
 
 | Feature | Gives | Depends on |
 |---|---|---|
 | `signals` | `signals::SignalHandler`, `SignalBuilder` | signal-hook, libc |
 | `tokio` | `signals::SignalStream`, `shutdown_signal` | tokio (`signal`), libc |
+| `tracing` | `logging::Logging`, `Output`, `Timestamps` | tracing, tracing-subscriber |
+| `tracing-chrono` | `Timestamps::Local`, `Timestamps::Utc` | chrono, through tracing-subscriber |
 
-`signals::Signal` comes with either.
+`signals::Signal` comes with either of the first two.
 
 ## Version History
 
+- 0.1.1: `logging`: the tracing subscriber that squawk, wp-scanner and
+  btc-markets each set up by hand
 - 0.1.0: `signals`: the listener thread out of minitui, with the
   terminal restore turned into a `before_exit` hook, and a tokio
   `SignalStream`
-
-## License
-
-MIT OR Apache-2.0

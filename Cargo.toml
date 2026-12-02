@@ -2,12 +2,12 @@
 name = "miniappkit"
 version = "0.1.0"
 authors = ["Mikko Tanner <mikko.tanner@gmail.com>"]
-description = "What every binary does around its real work: termination signals, for threads and for tokio"
+description = "What every binary does around its real work: termination signals for threads and for tokio, the tracing subscriber"
 readme = "README.md"
 repository = "https://github.com/Ukko-Ylijumala/miniappkit-rs"
 license = "MIT OR Apache-2.0"
 categories = ["command-line-interface", "os::unix-apis"]
-keywords = ["signals", "shutdown", "daemon"]
+keywords = ["signals", "shutdown", "daemon", "tracing", "logging"]
 publish = false
 edition = "2024"
 # the 2024 edition's floor
@@ -21,11 +21,17 @@ default = []
 signals = ["dep:signal-hook", "dep:libc"]
 # `signals::SignalStream`: the same signals as a future, inside a tokio runtime
 tokio = ["dep:tokio", "dep:libc"]
+# `logging::Logging`: the tracing subscriber of a binary
+tracing = ["dep:tracing", "dep:tracing-subscriber"]
+# `logging::Timestamps::{Local, Utc}`: timestamps in a chrono format
+tracing-chrono = ["tracing", "tracing-subscriber/chrono"]
 
 [dependencies]
 libc = { version = "0.2", optional = true }
 signal-hook = { version = "0.3", optional = true }
 tokio = { version = "1.35", default-features = false, features = ["signal"], optional = true }
+tracing = { version = "0.1", optional = true }
+tracing-subscriber = { version = "0.3", features = ["env-filter"], optional = true }
 
 [dev-dependencies]
 tokio = { version = "1.35", default-features = false, features = ["rt", "macros", "time"] }
